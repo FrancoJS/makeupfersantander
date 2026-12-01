@@ -1,21 +1,49 @@
 ---
 /**
  * Photo/video tile. Without `src` it renders the gradient placeholder from the
- * approved design; with `src` it renders the real image behind the same chrome.
+ * approved design; with `src` it renders the real image (or video) behind the
+ * same chrome.
+ *
+ * `as="button"` renders an enlargeable tile that opens the photo viewer
+ * (Lightbox.astro reads data-caption / data-src / data-poster).
  */
 import type { MediaItem } from '../data/site';
 import { mediaUrl } from '../lib/links';
 
 interface Props {
-  item: Pick<MediaItem, 'type' | 'alt' | 'label' | 'src'>;
+  item: Pick<MediaItem, 'type' | 'alt' | 'label' | 'src' | 'poster' | 'caption'>;
   /** Set false when a parent element already carries the accessible name. */
   labelled?: boolean;
+  /** "button" → viewer trigger tile (used in "Elige tu look"). */
+  as?: 'div' | 'button';
   class?: string;
 }
-const { item, labelled = true, class: extra } = Astro.props;
-const cls = ['photo', item.type === 'video' && 'video', extra].filter(Boolean).join(' ');
+const { item, labelled = true, as = 'div', class: extra } = Astro.props;
+const isVideo = item.type === 'video';
+const src = item.src ? mediaUrl(item.src) : undefined;
+const poster = item.poster ? mediaUrl(item.poster) : undefined;
+const cls = ['photo', isVideo && 'video', as === 'button' && 'tile', extra].filter(Boolean).join(' ');
+const action = isVideo ? 'Reproducir video' : 'Ampliar foto';
 ---
-<div class={cls} role={labelled ? 'img' : undefined} aria-label={labelled ? item.alt : undefined}>
-  {item.src && <img src={mediaUrl(item.src)} alt="" loading="lazy" decoding="async" />}
-  {item.label && <small>{item.label}</small>}
-</div>
+{as === 'button' ? (
+  <button
+    type="button"
+    class={cls}
+    aria-label={`${action}: ${item.alt}`}
+    data-caption={item.caption ?? item.alt}
+    data-src={src}
+    data-poster={poster}
+  >
+    {src && (isVideo && !poster
+      ? <video src={`${src}#t=0.1`} muted playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>
+      : <img src={isVideo ? poster : src} alt="" loading="lazy" decoding="async" />)}
+    {item.label && <small>{item.label}</small>}
+  </button>
+) : (
+  <div class={cls} role={labelled ? 'img' : undefined} aria-label={labelled ? item.alt : undefined}>
+    {src && (isVideo && !poster
+      ? <video src={`${src}#t=0.1`} muted playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>
+      : <img src={isVideo ? poster : src} alt="" loading="lazy" decoding="async" />)}
+    {item.label && <small>{item.label}</small>}
+  </div>
+)}

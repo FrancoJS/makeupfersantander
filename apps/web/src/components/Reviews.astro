@@ -1,4 +1,9 @@
 ---
+/**
+ * Reviews (S5) as a scroll-snap carousel: 3 cards ≥1025px, 2 on tablet, 1 with
+ * a peek of the next on mobile. Prev/next + page dots, no autoplay. Controls
+ * hide when every review already fits.
+ */
 import { site, type ReviewSource } from '../data/site';
 
 const { reviews } = site;
@@ -7,38 +12,115 @@ const sourceNames: Record<ReviewSource, string> = {
   tiktok: 'TikTok',
   whatsapp: 'WhatsApp',
 };
+const total = reviews.items.length;
 ---
 <section id="resenas" class="reviews">
   <div class="wrap">
     <div class="head-row">
       <div><p class="eyebrow">{reviews.eyebrow}</p><h2>{reviews.title}</h2></div>
     </div>
-    <div class="reviews-grid">
-      {reviews.items.map((r) => {
-        const Tag = r.url ? 'a' : 'span';
-        return (
-          <blockquote>
-            <div class="rev-top">
-              <span class="stars" aria-label={`${r.rating} de 5 estrellas`}>{'★'.repeat(r.rating)}</span>
-              <Tag class="source" href={r.url} target={r.url ? '_blank' : undefined} rel={r.url ? 'noopener' : undefined}>
-                {r.source === 'instagram' && (
-                  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" /></svg>
-                )}
-                {r.source === 'whatsapp' && (
-                  <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z" /></svg>
-                )}
-                {r.source === 'tiktok' && (
-                  <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M16.5 3c.4 2.3 1.8 3.8 4 4v3.2a7.6 7.6 0 0 1-4-1.2v6.3A5.7 5.7 0 1 1 10.8 9.7v3.3a2.5 2.5 0 1 0 2.5 2.5V3h3.2Z" /></svg>
-                )}
-                vía {sourceNames[r.source]}
-              </Tag>
-            </div>
-            <p>“{r.text}”</p>
-            <footer><strong>{r.author}</strong>{r.service} · {r.dateLabel}</footer>
-          </blockquote>
-        );
-      })}
+    <div class="rev-carousel" role="region" aria-roledescription="carrusel" aria-label="Reseñas de clientas">
+      <div class="rev-track" tabindex="0">
+        {reviews.items.map((r, i) => {
+          const Tag = r.url ? 'a' : 'span';
+          return (
+            <blockquote aria-roledescription="reseña" aria-label={`${i + 1} de ${total}`} role="group">
+              <div class="rev-top">
+                <span class="stars" role="img" aria-label={`${r.rating} de 5 estrellas`}>{'★'.repeat(r.rating)}</span>
+                <Tag class="source" href={r.url} target={r.url ? '_blank' : undefined} rel={r.url ? 'noopener' : undefined}>
+                  {r.source === 'instagram' && (
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" /></svg>
+                  )}
+                  {r.source === 'whatsapp' && (
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z" /></svg>
+                  )}
+                  {r.source === 'tiktok' && (
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M16.5 3c.4 2.3 1.8 3.8 4 4v3.2a7.6 7.6 0 0 1-4-1.2v6.3A5.7 5.7 0 1 1 10.8 9.7v3.3a2.5 2.5 0 1 0 2.5 2.5V3h3.2Z" /></svg>
+                  )}
+                  vía {sourceNames[r.source]}
+                </Tag>
+              </div>
+              <p>“{r.text}”</p>
+              <footer><strong>{r.author}</strong>{r.service} · {r.dateLabel}</footer>
+            </blockquote>
+          );
+        })}
+      </div>
+      <div class="rev-nav" hidden>
+        <button type="button" class="rev-btn rev-prev" aria-label="Reseñas anteriores"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg></button>
+        <div class="rev-dots"></div>
+        <button type="button" class="rev-btn rev-next" aria-label="Reseñas siguientes"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7" /></svg></button>
+      </div>
     </div>
     <p class="rev-note">{reviews.note}</p>
   </div>
 </section>
+
+<script>
+  // Carrusel de reseñas: avanza de a una "página" (las tarjetas visibles). Sin autoavance.
+  const track = document.querySelector<HTMLElement>('.rev-track');
+  const nav = document.querySelector<HTMLElement>('.rev-nav');
+  if (track && nav) {
+    const cards = [...track.querySelectorAll<HTMLElement>(':scope > blockquote')];
+    const prev = nav.querySelector<HTMLButtonElement>('.rev-prev')!;
+    const next = nav.querySelector<HTMLButtonElement>('.rev-next')!;
+    const dotsEl = nav.querySelector<HTMLElement>('.rev-dots')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    let perView = 1;
+    let pages = 1;
+    let page = 0;
+
+    const step = () => (cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : track.clientWidth);
+    const maxScroll = () => track.scrollWidth - track.clientWidth;
+
+    const update = () => {
+      const max = maxScroll();
+      const x = track.scrollLeft;
+      page = x >= max - 2 ? pages - 1 : Math.min(pages - 1, Math.round(x / step() / perView));
+      prev.disabled = x <= 2;
+      next.disabled = x >= max - 2;
+      [...dotsEl.children].forEach((d, k) => (k === page ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+    };
+
+    const goTo = (p: number) => {
+      const target = Math.max(0, Math.min(pages - 1, p));
+      const i = Math.min(target * perView, cards.length - perView);
+      const left = Math.max(0, cards[Math.max(0, i)].offsetLeft - cards[0].offsetLeft);
+      track.scrollTo({ left, behavior: reduce.matches ? 'auto' : 'smooth' });
+    };
+
+    const layout = () => {
+      perView = Math.max(1, Math.round(track.clientWidth / step()));
+      pages = Math.ceil(cards.length / perView);
+      const scrollable = cards.length > perView;
+      nav.hidden = !scrollable;
+      if (scrollable) track.setAttribute('tabindex', '0');
+      else track.removeAttribute('tabindex');
+      if (dotsEl.children.length !== pages) {
+        dotsEl.replaceChildren(...Array.from({ length: pages }, (_, k) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'rev-dot';
+          b.setAttribute('aria-label', `Ir a la página ${k + 1}`);
+          b.addEventListener('click', () => goTo(k));
+          return b;
+        }));
+      }
+      update();
+    };
+
+    prev.addEventListener('click', () => goTo(page - 1));
+    next.addEventListener('click', () => goTo(page + 1));
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(page - 1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); goTo(page + 1); }
+    });
+    let raf = 0;
+    track.addEventListener('scroll', () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(update);
+    }, { passive: true });
+    new ResizeObserver(layout).observe(track);
+    layout();
+  }
+</script>

@@ -9,12 +9,12 @@ const total = hero.slides.length;
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <p class="eyebrow">{hero.eyebrow}</p>
-      <h1>{hero.titleBefore}<em>{hero.titleEmphasis}</em></h1>
+      <p class="eyebrow eyebrow-place"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z" /></svg>{hero.eyebrow}</p>
+      <h1>{hero.title} <em>{hero.titleAccent}</em></h1>
       <p class="lead">{hero.lead}</p>
       <div class="hero-actions">
-        <a class="btn" href="#disponibilidad">Ver días disponibles</a>
-        <a class="btn btn-ghost" href="#looks">Looks y precios</a>
+        <a class="btn" href="#disponibilidad">{hero.primaryCta}</a>
+        <a class="btn btn-ghost" href="#looks">{hero.secondaryCta}</a>
       </div>
       <p class="hero-note">{hero.note}</p>
     </div>

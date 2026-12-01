@@ -33,6 +33,14 @@ Los precios de mercado son los publicados por proveedores chilenos a fines de 20
 - Impuestos: con boleta de honorarios hay retención (≈ 15% en 2026, confirmar en el SII). Definir si el precio es líquido o bruto.
 - Medir las horas reales de cada página para conocer el valor por hora.
 
+### Captar clientas desde las páginas (pendiente)
+
+- Agregar al final de cada página un crédito discreto del creador, por ejemplo: "Página y agenda creadas por <tu marca> · ¿Quieres una así? Escríbeme".
+- Debajo del copyright del pie, en letra chica, sin competir con el WhatsApp de la maquilladora.
+- Que lleve a tu propia página o WhatsApp con un mensaje prellenado, por ejemplo "Hola, vi la página de Fer Santander y quiero una para mi negocio", y con un parámetro para saber de qué página vino.
+- Pedir permiso a cada clienta e incluirlo en las condiciones del plan (algunas pueden pagar un extra por quitarlo).
+- Dejarlo configurable en los datos del sitio (`credit: { enabled, text, url }`), así sirve para todas las páginas de la plantilla.
+
 Fuentes: agencialadodigital.com, tuwebchile.cl, nexacore.cl, amecode.cl, oportunidad.cl, agendapro.com/cl/planes, kenbria.com.
 
 ## Infraestructura

@@ -1,0 +1,177 @@
+---
+/**
+ * Photo/video viewer (design 08): light translucent blush backdrop with blur.
+ * Triggers: gallery tiles (.grid a) and "Elige tu look" tiles (.strip .tile).
+ * Items with data-src show the real <img>/<video>; otherwise the placeholder.
+ * Deep links: #ver=trabajos-3 (3rd visible gallery work) or #ver=looks-novia-2.
+ */
+---
+<dialog class="lb" id="lb" aria-label="Visor de fotos y videos">
+  <div class="lb-inner">
+    <button type="button" class="lb-close" aria-label="Cerrar">×</button>
+    <figure class="lb-fig">
+      <div class="lb-media"></div>
+      <figcaption class="lb-cap"></figcaption>
+    </figure>
+    <div class="lb-bar">
+      <button type="button" class="lb-nav lb-prev" aria-label="Anterior">‹</button>
+      <p class="lb-count" aria-live="polite"></p>
+      <button type="button" class="lb-nav lb-next" aria-label="Siguiente">›</button>
+    </div>
+    <a class="btn lb-cta" href="#" hidden>Consultar por este look</a>
+  </div>
+</dialog>
+
+<script>
+  const lb = document.getElementById('lb') as HTMLDialogElement | null;
+  if (lb) {
+    const q = <T extends Element>(sel: string) => lb.querySelector<T>(sel)!;
+    const lbMedia = q<HTMLElement>('.lb-media');
+    const lbCap = q<HTMLElement>('.lb-cap');
+    const lbCount = q<HTMLElement>('.lb-count');
+    const lbPrev = q<HTMLButtonElement>('.lb-prev');
+    const lbNext = q<HTMLButtonElement>('.lb-next');
+    const lbClose = q<HTMLButtonElement>('.lb-close');
+    const lbCta = q<HTMLAnchorElement>('.lb-cta');
+    let set: HTMLElement[] = [];
+    let idx = 0;
+    let trigger: HTMLElement | null = null;
+
+    const galleryTiles = () => [...document.querySelectorAll<HTMLElement>('.grid li:not([hidden]) a')];
+
+    interface Item { video: boolean; src: string; poster: string; caption: string }
+    const itemOf = (t: HTMLElement): Item => {
+      const ph = t.classList.contains('photo') ? t : t.querySelector('.photo');
+      return {
+        video: !!ph?.classList.contains('video'),
+        src: t.dataset.src || '',
+        poster: t.dataset.poster || '',
+        caption: t.dataset.caption || t.getAttribute('aria-label') || '',
+      };
+    };
+    const placeholder = (it: Item) => {
+      const d = document.createElement('div');
+      d.className = 'photo' + (it.video ? ' video' : '');
+      d.setAttribute('role', 'img');
+      d.setAttribute('aria-label', (it.video ? 'Video: ' : 'Foto: ') + it.caption);
+      return d;
+    };
+    const pause = () => lbMedia.querySelectorAll('video').forEach((v) => v.pause());
+
+    const render = () => {
+      pause();
+      const it = itemOf(set[idx]);
+      lbMedia.classList.toggle('has-src', !!it.src);
+      if (it.src) {
+        let el: HTMLVideoElement | HTMLImageElement;
+        if (it.video) {
+          const v = document.createElement('video');
+          v.controls = true;
+          v.playsInline = true;
+          v.preload = 'metadata';
+          if (it.poster) v.poster = it.poster;
+          el = v;
+        } else {
+          const img = document.createElement('img');
+          img.alt = it.caption;
+          img.draggable = false;
+          el = img;
+        }
+        el.addEventListener('error', () => {
+          lbMedia.classList.remove('has-src');
+          lbMedia.replaceChildren(placeholder(it));
+        }, { once: true });
+        el.src = it.src;
+        lbMedia.replaceChildren(el);
+      } else {
+        lbMedia.replaceChildren(placeholder(it));
+      }
+      lbCap.textContent = it.caption;
+      lbCount.textContent = `${idx + 1} / ${set.length}`;
+      lbPrev.hidden = lbNext.hidden = set.length < 2;
+    };
+
+    const open = (tiles: HTMLElement[], i: number, from: HTMLElement | null, label: string, cta?: string) => {
+      if (!tiles.length || i < 0) return;
+      set = tiles;
+      idx = Math.min(i, tiles.length - 1);
+      trigger = from;
+      lb.setAttribute('aria-label', label);
+      lbCta.hidden = !cta;
+      if (cta) lbCta.href = cta;
+      render();
+      if (!lb.open) {
+        lb.showModal();
+        document.documentElement.classList.add('lb-open');
+      }
+      lbClose.focus();
+    };
+    const go = (step: number) => {
+      if (set.length < 2) return;
+      idx = (idx + step + set.length) % set.length;
+      render();
+    };
+
+    lb.addEventListener('close', () => {
+      pause();
+      document.documentElement.classList.remove('lb-open');
+      if (trigger?.isConnected) trigger.focus();
+    });
+    lbClose.addEventListener('click', () => lb.close());
+    lbPrev.addEventListener('click', () => go(-1));
+    lbNext.addEventListener('click', () => go(1));
+    lb.addEventListener('keydown', (e) => {
+      if ((e.target as HTMLElement).tagName === 'VIDEO') return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+    });
+
+    // Clic fuera de la foto (fondo) cierra; solo si el gesto empezó y terminó en el fondo
+    const isBg = (t: EventTarget | null) => t instanceof HTMLElement &&
+      (t === lb || ['lb-inner', 'lb-fig', 'lb-bar'].some((c) => t.classList.contains(c)));
+    let downBg = false;
+    lb.addEventListener('pointerdown', (e) => { downBg = isBg(e.target); });
+    lb.addEventListener('click', (e) => { if (downBg && isBg(e.target)) lb.close(); downBg = false; });
+
+    // Deslizar a izquierda o derecha sobre la foto
+    let x0: number | null = null;
+    let y0 = 0;
+    lbMedia.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && (e.button !== 0 || (e.target as HTMLElement).tagName === 'VIDEO')) return;
+      x0 = e.clientX;
+      y0 = e.clientY;
+    });
+    lbMedia.addEventListener('pointerup', (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0, dy = e.clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
+    });
+    lbMedia.addEventListener('pointercancel', () => { x0 = null; });
+
+    // Disparadores
+    document.querySelector('.grid')?.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLElement>('a');
+      if (!a) return;
+      e.preventDefault();
+      const tiles = galleryTiles();
+      open(tiles, tiles.indexOf(a), a, 'Trabajos: fotos y videos');
+    });
+    document.querySelectorAll<HTMLElement>('.look').forEach((look) => {
+      const tiles = [...look.querySelectorAll<HTMLElement>('.strip .tile')];
+      const name = look.querySelector('h3')?.textContent?.trim() ?? '';
+      const cta = look.querySelector<HTMLAnchorElement>('.btn-outline')?.href;
+      tiles.forEach((t, i) => t.addEventListener('click', () => open(tiles, i, t, `Look ${name}: fotos y videos`, cta)));
+    });
+
+    const fromHash = () => {
+      const m = decodeURIComponent(location.hash).match(/^#ver=(?:(trabajos)|looks-([a-z0-9-]+))-(\d+)$/);
+      if (!m) return;
+      const n = Number(m[3]) - 1;
+      const tiles = m[1] ? galleryTiles() : [...document.querySelectorAll<HTMLElement>(`.look[data-look="${m[2]}"] .strip .tile`)];
+      tiles[n]?.click();
+    };
+    fromHash();
+    addEventListener('hashchange', fromHash);
+  }
+</script>

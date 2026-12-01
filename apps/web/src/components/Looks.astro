@@ -13,9 +13,9 @@ const { services } = site;
     </div>
 
     {services.items.map((s) => (
-      <article class="look">
+      <article class="look" data-look={s.id}>
         <div class="strip">
-          {s.media.map((m) => <Media item={m} />)}
+          {s.media.map((m) => <Media item={m} as="button" />)}
         </div>
         <div>
           <h3>{s.name}</h3>
@@ -24,8 +24,14 @@ const { services } = site;
             <li><span>{s.priceIsFrom ? 'Desde' : 'Precio'}</span><b>{s.price}</b></li>
             <li><span>Duración</span><b>{s.duration}{s.durationNote && <Fragment>{' '}<small>{s.durationNote}</small></Fragment>}</b></li>
           </ul>
-          <a class="btn btn-outline" href={waLink(s.whatsappText)}>{s.ctaLabel}</a>
-          {s.extra && <Fragment>{' '}<a class="more" href={waLink(s.extra.whatsappText)}>{s.extra.label}</a></Fragment>}
+          {s.extra ? (
+            <div class="look-actions">
+              <a class="btn btn-outline" href={waLink(s.whatsappText)}>{s.ctaLabel}</a>
+              <a class="more" href={waLink(s.extra.whatsappText)}>{s.extra.label}</a>
+            </div>
+          ) : (
+            <a class="btn btn-outline" href={waLink(s.whatsappText)}>{s.ctaLabel}</a>
+          )}
         </div>
       </article>
     ))}

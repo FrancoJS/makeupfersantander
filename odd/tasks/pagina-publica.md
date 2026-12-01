@@ -13,6 +13,8 @@ con el contenido separado en datos, y desplegarla en GitHub Pages desde `FrancoJ
 - S6 — Despliegue en GitHub Pages, repo "FrancoJS/makeupfersantander, público", sin dominio propio "Por ahora no". URL esperada: https://francojs.github.io/makeupfersantander/
 - S7 — "Quiero que este disponible para que mi pareja la vea desde su casa, ella me mandara los recursos y ahi los agregamos". El contenido de ejemplo se publica; la página lleva `noindex` hasta tener el contenido real.
 - S8 — Diseño final: `design/pagina-publica/08-tipografia.html` ("llevemos todo al diseno final y pushea al repo"): tipografías Cormorant Garamond + Pinyon Script solo en *tuyo* y "Hola, soy Fernanda"; título "Un look que se siente tuyo"; subtítulo y presentación de Fernanda; botones estilo Champán; ubicación "Rancagua, Machalí y alrededores"; visor de fotos (galería y looks) con fondo claro; galería desde datos con "Ver más" y estados de pocos/ninguno. El control "Cantidad de trabajos" es solo de diseño y no se lleva al sitio.
+- S9 — "Seria bueno que las resenas tambien sean tipo carrusel, porque asi hay varias y no solo 3": carrusel de reseñas (3 visibles en desktop, 2 en tablet, 1 en móvil), flechas y puntos, sin avance automático.
+- S10 — "Tambien al disponibilidad deben poder elegirla hacia adelante, por ejemplo estamos en diciembre pero alguien quiere agendar para enero" / "ya dejemoslo 3 meses, me parece bien": mes actual + 2 siguientes, días pasados deshabilitados, primer día libre desde hoy, enlace "¿Tu fecha es más adelante?".
 
 ## Tasks
 
@@ -20,7 +22,7 @@ con el contenido separado en datos, y desplegarla en GitHub Pages desde `FrancoJ
 - [x] T2 — S6 — inline — workflow de GitHub Actions para Pages — commits: 5f37f26, e83753f (run 46726475233 verde)
 - [x] T3 — S6, S7 — inline — crear repo remoto, push, habilitar Pages, verificar URL — https://francojs.github.io/makeupfersantander/ responde 200, assets 200, noindex presente
 
-- [ ] T4 — S8, S2-S5, S7 — worker — llevar el diseño 08 al sitio Astro, build verde — commit: pending
+- [x] T4 — S8-S10, S2-S5, S7 — worker — llevar el diseño 08 al sitio Astro, build verde — commit: see T5
 - [ ] T5 — S6, S8 — inline — commit, push y verificar despliegue — commit: pending
 
 ## Log
@@ -32,3 +34,4 @@ con el contenido separado en datos, y desplegarla en GitHub Pages desde `FrancoJ
 - L3 — Diseño elegido: `design/pagina-publica/07-paleta-ajustada.html` (vistas generadas 05/06 vía `_build-views.py`). 01-04 son alternativas.
 - L6 — Desplegado: https://francojs.github.io/makeupfersantander/ (HTTP 200, CSS y logo 200, robots noindex, captura 1440 coincide con 07).
 - L7 — Usuario: "Genial, todo esto anotalo como referencia para despues y me gusto ahora el fondo llevemos todo al diseno final y pushea al repo". Notas en docs/notas-negocio.md.
+- L8 — T4 entregado: diffs de píxeles contra 08 en 1440 y 390 sin diferencias salvo las intencionales (control de diseño no portado, carrusel, calendario de 3 meses); chequeos en navegador de visor, galería, carrusel y meses. OFL.txt con los copyright upstream.

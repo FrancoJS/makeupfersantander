@@ -1,51 +1,153 @@
 ---
+/**
+ * "Todos mis trabajos" (S8): rendered from `site.gallery.items`, filters with
+ * counts computed from the data (empty filters hidden), "Ver más" in pages of
+ * `pageSize`, mosaic with tall tiles that never leaves holes, and an empty
+ * state with a link to Instagram. Tiles open the photo viewer (Lightbox.astro).
+ */
 import { site, galleryTagLabels, type GalleryTag } from '../data/site';
+import { instagramUrl, mediaUrl } from '../lib/links';
 import Media from './Media.astro';
 
 const { gallery } = site;
+const items = gallery.items;
+const page = gallery.pageSize;
+const total = items.length;
 const tags = Object.keys(galleryTagLabels) as GalleryTag[];
-const countOf = (tag: GalleryTag | 'all') =>
-  gallery.totals?.[tag] ?? (tag === 'all' ? gallery.items.length : gallery.items.filter((i) => i.tag === tag).length);
 const filters = [
-  { f: 'all', label: 'Todos', count: countOf('all') },
-  ...tags.map((t) => ({ f: t, label: galleryTagLabels[t], count: countOf(t) })),
-];
+  { f: 'all', label: 'Todos', count: total },
+  ...tags.map((t) => ({ f: t, label: galleryTagLabels[t], count: items.filter((i) => i.tag === t).length })),
+].filter((x) => x.count > 0);
+const shown = Math.min(page, total);
+const paged = total > page;
+
+// Mosaic: in each block of `page`, works 1 and 6 are tall (fills 4, 3 or 2 columns
+// without holes). Same rule as the client script below.
+function isTall(i: number, count: number): boolean {
+  if (count < 4) return false;
+  const start = i - (i % page);
+  const k = Math.min(page, count - start);
+  const j = i - start;
+  if (k === page) return j === 0 || j === 5;
+  const m = (4 - (k % 4)) % 4;
+  if (m === 2 && k >= 6) return j < 2;
+  if (m === 1 && k >= 7) return j === 0;
+  return false;
+}
+const config = { page };
 ---
 <section id="trabajos">
   <div class="wrap">
     <div class="head-row">
       <div><p class="eyebrow">{gallery.eyebrow}</p><h2>{gallery.title}</h2></div>
-      <div class="filters" role="group" aria-label="Filtrar trabajos por tipo">
-        {filters.map((x, i) => (
-          <button type="button" aria-pressed={String(i === 0)} data-f={x.f}>{x.label} <span class="count">({x.count})</span></button>
-        ))}
-      </div>
+      {total > 0 && (
+        <div class="filters" role="group" aria-label="Filtrar trabajos por tipo">
+          {filters.map((x, i) => (
+            <button type="button" aria-pressed={String(i === 0)} data-f={x.f}>{x.label} <span class="count">({x.count})</span></button>
+          ))}
+        </div>
+      )}
     </div>
-    <ul class="grid" aria-live="polite">
-      {gallery.items.map((item) => (
-        <li class={item.tall ? 'tall' : undefined} data-t={item.tag}>
-          <a href="#" aria-label={`${item.media.type === 'video' ? 'Reproducir video' : 'Ampliar foto'}: ${item.media.alt}`}>
-            <Media item={{ ...item.media, label: item.media.label ?? galleryTagLabels[item.tag] }} labelled={false} />
-          </a>
-        </li>
-      ))}
-    </ul>
-    <div class="gal-foot"><span>Mostrando {gallery.items.length} de {countOf('all')}</span><button type="button" class="btn btn-ghost">{gallery.moreLabel}</button></div>
+    {total > 0 ? (
+      <Fragment>
+        <ul class="grid" aria-label="Trabajos" data-gallery={JSON.stringify(config)}>
+          {items.map((item, i) => {
+            const tag = galleryTagLabels[item.tag];
+            const action = item.type === 'video' ? 'Reproducir video' : 'Ampliar foto';
+            return (
+              <li data-t={item.tag} class={isTall(i, shown) ? 'tall' : undefined} hidden={i >= shown}>
+                <a
+                  href={`#ver=trabajos-${i + 1}`}
+                  aria-label={`${action}: ${tag}, ${item.title.toLowerCase()}`}
+                  data-caption={`${tag} · ${item.title}`}
+                  data-src={item.src ? mediaUrl(item.src) : undefined}
+                  data-poster={item.poster ? mediaUrl(item.poster) : undefined}
+                >
+                  <Media item={{ type: item.type, alt: item.title, src: item.src, poster: item.poster, label: tag }} labelled={false} />
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+        <div class="gal-foot" hidden={!paged}>
+          <span class="gal-count" aria-hidden="true">Mostrando {shown} de {total}</span>
+          <span class="gal-done" hidden>{gallery.doneLabel}</span>
+          <button type="button" class="btn btn-ghost gal-more">{gallery.moreLabel}</button>
+        </div>
+        <p class="sr-only" role="status" id="gal-status"></p>
+        <noscript><style>.grid li[hidden] { display: block; } .gal-foot { display: none; }</style></noscript>
+      </Fragment>
+    ) : (
+      <div class="gal-empty">
+        <p>{gallery.empty.title}</p>
+        <p>{gallery.empty.textBefore}<a href={instagramUrl()}>{gallery.empty.linkLabel}</a>{gallery.empty.textAfter}</p>
+      </div>
+    )}
   </div>
 </section>
 
 <script>
-  // Filtros de galería
-  const fbtns = document.querySelectorAll<HTMLButtonElement>('.filters button');
-  const items = document.querySelectorAll<HTMLElement>('.grid li');
-  fbtns.forEach((b) =>
-    b.addEventListener('click', () => {
-      fbtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      items.forEach((i) => {
-        i.hidden = b.dataset.f !== 'all' && i.dataset.t !== b.dataset.f;
+  // Galería: filtros y "Ver más" de a una página (los trabajos vienen renderizados desde los datos).
+  const grid = document.querySelector<HTMLElement>('.grid[data-gallery]');
+  const foot = document.querySelector<HTMLElement>('.gal-foot');
+  if (grid && foot) {
+    const cfg: { page: number } = JSON.parse(grid.dataset.gallery ?? '{}');
+    const PAGE = cfg.page || 10;
+    const all = [...grid.querySelectorAll<HTMLLIElement>(':scope > li')];
+    const count = foot.querySelector<HTMLElement>('.gal-count')!;
+    const done = foot.querySelector<HTMLElement>('.gal-done')!;
+    const more = foot.querySelector<HTMLButtonElement>('.gal-more')!;
+    const status = document.getElementById('gal-status');
+    const fbtns = [...document.querySelectorAll<HTMLButtonElement>('#trabajos .filters button')];
+    let filter = 'all';
+    let shown = PAGE;
+
+    // Mosaico: en cada bloque de PAGE, las fotos 1 y 6 son altas (llena 4, 3 o 2 columnas sin huecos).
+    // Un bloque incompleto solo usa fotos altas si igual cierra las filas; con menos de 4 trabajos, todas iguales.
+    const isTall = (i: number, total: number) => {
+      if (total < 4) return false;
+      const start = i - (i % PAGE), k = Math.min(PAGE, total - start), j = i - start;
+      if (k === PAGE) return j === 0 || j === 5;
+      const m = (4 - (k % 4)) % 4;
+      if (m === 2 && k >= 6) return j < 2;
+      if (m === 1 && k >= 7) return j === 0;
+      return false;
+    };
+
+    const render = (focusFrom?: number) => {
+      const list = all.filter((li) => filter === 'all' || li.dataset.t === filter);
+      const total = list.length;
+      const show = Math.min(shown, total);
+      all.forEach((li) => { li.hidden = true; li.classList.remove('tall'); });
+      list.forEach((li, i) => {
+        li.hidden = i >= show;
+        li.classList.toggle('tall', i < show && isTall(i, show));
+        li.querySelector('a')?.setAttribute('href', `#ver=trabajos-${i + 1}`);
       });
-    }),
-  );
-  // Lightbox/videos llegan con el contenido real; por ahora los enlaces no navegan.
-  document.querySelectorAll('.grid a').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+      const paged = total > PAGE;
+      foot.hidden = !paged;
+      count.textContent = `Mostrando ${show} de ${total}`;
+      more.hidden = show >= total;
+      done.hidden = show < total;
+      if (status) {
+        status.textContent = total === 0 ? 'No hay trabajos para mostrar.'
+          : paged ? `Mostrando ${show} de ${total}`
+          : `Mostrando ${total} ${total === 1 ? 'trabajo' : 'trabajos'}`;
+      }
+      if (focusFrom !== undefined) list[focusFrom]?.querySelector('a')?.focus();
+    };
+
+    fbtns.forEach((b) => b.addEventListener('click', () => {
+      filter = b.dataset.f ?? 'all';
+      shown = PAGE;
+      fbtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      render();
+    }));
+    more.addEventListener('click', () => {
+      const from = shown;
+      shown += PAGE;
+      render(from);
+    });
+    render();
+  }
 </script>

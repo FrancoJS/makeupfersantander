@@ -2,7 +2,7 @@
 import { site } from '../data/site';
 import { waLink, instagramUrl, tiktokUrl } from '../lib/links';
 
-const { footer, artist } = site;
+const { footer, artist, location } = site;
 ---
 <footer class="site-footer">
   <div class="wrap">
@@ -11,6 +11,13 @@ const { footer, artist } = site;
         <h2>{footer.title}</h2>
         <p>{footer.text}</p>
         <a class="btn" href={waLink(footer.whatsappText)}>{footer.ctaLabel}</a>
+      </div>
+      <div>
+        <h3>{footer.placeTitle}</h3>
+        <ul class="place">
+          <li>{location.areas}</li>
+          <li>{location.region}, {location.country}</li>
+        </ul>
       </div>
       <div>
         <h3>Redes</h3>
