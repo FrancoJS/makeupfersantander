@@ -1,0 +1,33 @@
+{
+  "arrangement": "free",
+  "positions": {
+    "01-editorial.html": {
+      "x": 0,
+      "y": 68
+    },
+    "02-movil-desde-instagram.html": {
+      "x": 1522,
+      "y": 79
+    },
+    "03-portafolio-por-look.html": {
+      "x": 1992,
+      "y": 79
+    },
+    "04-mezcla.html": {
+      "x": 3512,
+      "y": 68
+    },
+    "05-mezcla-tablet.html": {
+      "x": 5087,
+      "y": 72
+    },
+    "06-mezcla-movil.html": {
+      "x": 6119,
+      "y": 74
+    },
+    "07-paleta-ajustada.html": {
+      "x": 6749,
+      "y": 113
+    }
+  }
+}

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fer Santander · Makeup &amp; Hair</title>
+<style>
+  :root {
+    --blush: #FEF1F8; --petal: #F0D1DD; --mauve: #C5A0AF; --rose: #934B64; --wine: #721E3C; --ink: #3A1424; --white: #FFFFFF;
+    --serif: Didot, "Bodoni 72", "Bodoni MT", "Playfair Display", "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  body { margin: 0; background: var(--blush); color: var(--ink); font: 16px/1.55 var(--sans); padding-bottom: 96px; }
+  a { color: var(--wine); }
+  :focus-visible { outline: 3px solid var(--wine); outline-offset: 3px; border-radius: 6px; }
+  .page { max-width: 480px; margin: 0 auto; padding: 0 20px; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 400; color: var(--wine); margin: 0; }
+
+  .profile { text-align: center; padding: 32px 0 20px; }
+  .profile img { width: 132px; height: 132px; border-radius: 50%; box-shadow: 0 10px 30px rgba(114,30,60,.18); }
+  .profile h1 { font-size: 28px; margin-top: 14px; }
+  .profile p { margin: 6px 0 0; color: var(--rose); font-size: 15px; }
+  .chips { display: flex; justify-content: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .chips a { font-size: 13px; padding: 6px 12px; border-radius: 999px; background: var(--white); border: 1px solid var(--petal); text-decoration: none; min-height: 32px; display: inline-flex; align-items: center; }
+
+  .next { background: var(--white); border: 1.5px solid var(--wine); border-radius: 18px; padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 8px 0 20px; }
+  .next strong { display: block; color: var(--wine); font-size: 17px; }
+  .next span { font-size: 13px; color: var(--rose); }
+  .next a { font-weight: 600; font-size: 14px; white-space: nowrap; }
+
+  .tabs { position: sticky; top: 0; z-index: 5; background: var(--blush); display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--mauve); margin: 0 -20px; padding: 0 8px; }
+  .tabs button { min-height: 48px; background: none; border: 0; font: 600 14px var(--sans); color: #6B3A4D; cursor: pointer; border-bottom: 3px solid transparent; }
+  .tabs button[aria-selected="true"] { color: var(--wine); border-bottom-color: var(--wine); }
+  [role="tabpanel"] { padding: 22px 0; }
+  [role="tabpanel"][hidden] { display: none; }
+
+  .svc { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .svc li { background: var(--white); border-radius: 18px; padding: 18px; border: 1px solid var(--petal); }
+  .svc .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .svc h3 { font-size: 21px; }
+  .svc .price { font: 400 22px var(--serif); color: var(--wine); white-space: nowrap; }
+  .svc p { margin: 6px 0 12px; font-size: 14px; color: #5A2A3D; }
+  .svc .foot { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--rose); }
+  .svc .foot a { font-weight: 600; font-size: 14px; min-height: 44px; display: inline-flex; align-items: center; }
+
+  .gal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; list-style: none; margin: 0 -20px; padding: 0; }
+  .gal li { aspect-ratio: 3/4; }
+  .photo { height: 100%; background: linear-gradient(160deg, var(--petal), var(--mauve)); display: flex; align-items: flex-end; padding: 6px; }
+  .photo small { font-size: 10px; font-weight: 600; background: rgba(254,241,248,.85); color: var(--wine); padding: 2px 7px; border-radius: 999px; }
+
+  .rev { display: grid; gap: 12px; }
+  .rev blockquote { margin: 0; background: var(--white); border-radius: 18px; padding: 18px; border: 1px solid var(--petal); }
+  .rev p { margin: 6px 0 10px; font: italic 18px/1.45 var(--serif); }
+  .rev footer { font-size: 13px; color: var(--rose); }
+  .stars { color: var(--wine); letter-spacing: 2px; }
+
+  .days { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .days li { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: center; background: var(--white); border-radius: 14px; padding: 12px 14px; border: 1px solid var(--petal); }
+  .days .d { text-align: center; }
+  .days .d b { display: block; font: 400 24px/1 var(--serif); color: var(--wine); }
+  .days .d span { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--rose); }
+  .days .s { font-size: 14px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; margin-right: 6px; }
+  .tag.free { color: var(--wine); border: 1.5px solid var(--wine); }
+  .tag.busy { color: #6B3A4D; background: var(--petal); }
+  .note { font-size: 13px; color: var(--rose); margin-top: 14px; }
+
+  .dock { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--blush) 30%); }
+  .dock a { display: flex; justify-content: center; align-items: center; gap: 10px; max-width: 440px; margin: 0 auto; min-height: 54px; border-radius: 999px; background: var(--wine); color: var(--white); text-decoration: none; font-weight: 600; font-size: 16px; box-shadow: 0 10px 24px rgba(114,30,60,.3); }
+  .dock svg { width: 22px; height: 22px; }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="profile">
+    <img src="data:image/webp;base64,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" alt="Logo Fer Santander Makeup &amp; Hair">
+    <h1>Fer Santander</h1>
+    <p>Maquillaje y peinado · novias y eventos</p>
+    <div class="chips">
+      <a href="https://instagram.com/makeupfersantander">Instagram</a>
+      <a href="https://www.tiktok.com/@makeupfersantander">TikTok</a>
+    </div>
+  </header>
+
+  <div class="next">
+    <div><strong>Próximo día libre: mié 9 dic</strong><span>09:00 – 19:00</span></div>
+    <a href="#" data-goto="t-disp">Ver semana</a>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Secciones">
+    <button role="tab" id="t-serv" aria-controls="p-serv" aria-selected="true">Servicios</button>
+    <button role="tab" id="t-trab" aria-controls="p-trab" aria-selected="false" tabindex="-1">Trabajos</button>
+    <button role="tab" id="t-res" aria-controls="p-res" aria-selected="false" tabindex="-1">Reseñas</button>
+    <button role="tab" id="t-disp" aria-controls="p-disp" aria-selected="false" tabindex="-1">Agenda</button>
+  </div>
+
+  <section role="tabpanel" id="p-serv" aria-labelledby="t-serv">
+    <ul class="svc">
+      <li><div class="row"><h3>Maquillaje social</h3><span class="price">$35.000</span></div>
+        <p>Eventos, fiestas y sesiones de fotos. Incluye pestañas.</p>
+        <div class="foot"><span>1 h 15 min</span><a href="https://wa.me/?text=Hola%20Fer%2C%20quiero%20agendar%20Maquillaje%20social">Consultar →</a></div></li>
+      <li><div class="row"><h3>Maquillaje y peinado</h3><span class="price">$55.000</span></div>
+        <p>Maquillaje completo con ondas, recogido o semirecogido.</p>
+        <div class="foot"><span>2 h</span><a href="https://wa.me/?text=Hola%20Fer%2C%20quiero%20agendar%20Maquillaje%20y%20peinado">Consultar →</a></div></li>
+      <li><div class="row"><h3>Novia</h3><span class="price">desde $120.000</span></div>
+        <p>Prueba previa, maquillaje y peinado el día del matrimonio.</p>
+        <div class="foot"><span>3 h + prueba</span><a href="https://wa.me/?text=Hola%20Fer%2C%20me%20caso%20y%20quiero%20consultar%20por%20Novia">Consultar →</a></div></li>
+      <li><div class="row"><h3>Solo peinado</h3><span class="price">$25.000</span></div>
+        <p>Peinado para evento con fijación de larga duración.</p>
+        <div class="foot"><span>45 min</span><a href="https://wa.me/?text=Hola%20Fer%2C%20quiero%20agendar%20Solo%20peinado">Consultar →</a></div></li>
+    </ul>
+  </section>
+
+  <section role="tabpanel" id="p-trab" aria-labelledby="t-trab" hidden>
+    <ul class="gal">
+      <li><div class="photo" role="img" aria-label="Foto: novia"><small>Novia</small></div></li>
+      <li><div class="photo" role="img" aria-label="Foto: social"><small>Social</small></div></li>
+      <li><div class="photo" role="img" aria-label="Foto: peinado"><small>Peinado</small></div></li>
+      <li><div class="photo" role="img" aria-label="Foto: social de noche"><small>Social</small></div></li>
+      <li><div class="photo" role="img" aria-label="Foto: prueba de novia"><small>Novia</small></div></li>
+      <li><div class="photo" role="img" aria-label="Foto: ondas"><small>Peinado</small></div></li>
+    </ul>
+  </section>
+
+  <section role="tabpanel" id="p-res" aria-labelledby="t-res" hidden>
+    <div class="rev">
+      <blockquote><span class="stars" aria-label="5 de 5 estrellas">★★★★★</span><p>“Me duró perfecto desde la ceremonia hasta el final de la fiesta.”</p><footer>Camila R. · Novia</footer></blockquote>
+      <blockquote><span class="stars" aria-label="5 de 5 estrellas">★★★★★</span><p>“Nos maquilló a mi mamá y a mí para el matrimonio de mi hermana. Súper puntual.”</p><footer>Valentina P. · Maquillaje y peinado</footer></blockquote>
+    </div>
+  </section>
+
+  <section role="tabpanel" id="p-disp" aria-labelledby="t-disp" hidden>
+    <ul class="days">
+      <li><div class="d"><span>Lun</span><b>7</b></div><div class="s"><span class="tag free">Libre</span>09:00 – 13:00<br><span class="tag busy">Ocupado</span>15:00 – 17:00</div></li>
+      <li><div class="d"><span>Mar</span><b>8</b></div><div class="s"><span class="tag busy">Ocupado</span>10:00 – 12:00<br><span class="tag free">Libre</span>13:00 – 19:00</div></li>
+      <li><div class="d"><span>Mié</span><b>9</b></div><div class="s"><span class="tag free">Libre</span>Todo el día</div></li>
+      <li><div class="d"><span>Jue</span><b>10</b></div><div class="s"><span class="tag busy">Ocupado</span>09:00 – 14:00<br><span class="tag free">Libre</span>15:00 – 19:00</div></li>
+      <li><div class="d"><span>Vie</span><b>11</b></div><div class="s"><span class="tag busy">Ocupado</span>16:00 – 20:00</div></li>
+      <li><div class="d"><span>Sáb</span><b>12</b></div><div class="s"><span class="tag busy">Ocupado</span>Todo el día</div></li>
+    </ul>
+    <p class="note">Un horario libre no queda reservado hasta que lo confirme por WhatsApp.</p>
+  </section>
+</main>
+
+<div class="dock">
+  <a href="https://wa.me/?text=Hola%20Fer%2C%20quiero%20agendar%20una%20hora">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z"/></svg>
+    Agendar por WhatsApp
+  </a>
+</div>
+
+<script>
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function select(tab) {
+    tabs.forEach(t => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    tab.focus();
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(t));
+    t.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') select(tabs[(i + 1) % tabs.length]);
+      if (e.key === 'ArrowLeft') select(tabs[(i - 1 + tabs.length) % tabs.length]);
+    });
+  });
+  document.querySelector('[data-goto]').addEventListener('click', e => { e.preventDefault(); select(document.getElementById('t-disp')); });
+</script>
+</body>
+</html>

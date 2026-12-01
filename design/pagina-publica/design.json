@@ -1,0 +1,55 @@
+{
+  "title": "Página pública Fer Santander",
+  "brief": "Página pública de Fer Santander Makeup & Hair: servicios con precio, galería por tipo, reseñas, disponibilidad ocupado/libre y reserva por WhatsApp. Paleta tomada del logo.",
+  "artboards": [
+    {
+      "file": "01-editorial.html",
+      "title": "Editorial de una sola página",
+      "tradeoff": "Completa y elegante en desktop, con los servicios como carta de salón; scroll largo para quien llega desde el celular",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-movil-desde-instagram.html",
+      "title": "Móvil desde Instagram",
+      "tradeoff": "Pensada para quien llega desde el link de la bio: WhatsApp siempre a mano y pestañas cortas; poca presencia en desktop",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "03-portafolio-por-look.html",
+      "title": "Portafolio por look",
+      "tradeoff": "Cada servicio se vende con sus propias fotos y el calendario es mensual con detalle por día; depende mucho de tener buenas fotos de cada tipo",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "04-mezcla.html",
+      "title": "Mezcla elegida",
+      "tradeoff": "Barra, inicio con logo y carrusel y reseñas de la 01; looks con fotos/video y calendario mensual de la 03; suma presentación breve y galería completa. Es la más larga de las cuatro",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "05-mezcla-tablet.html",
+      "title": "Paleta ajustada · tablet",
+      "tradeoff": "Generada desde 07 (vista fija 834 px): menú desplegable, inicio en una columna, reseñas en 2 columnas, calendario con el detalle debajo",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "file": "06-mezcla-movil.html",
+      "title": "Paleta ajustada · móvil",
+      "tradeoff": "Generada desde 07 (vista fija 390 px): botón de WhatsApp fijo abajo, reseñas deslizables, filtros deslizables, calendario compacto",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "07-paleta-ajustada.html",
+      "title": "Mezcla · paleta ajustada",
+      "tradeoff": "Menos vino macizo: un solo botón relleno por pantalla, panel del calendario claro, secciones alternadas rosa/marfil y acento champán en adornos; se ve más liviana pero pierde algo de contraste dramático",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}
