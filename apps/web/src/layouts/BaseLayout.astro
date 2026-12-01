@@ -1,0 +1,28 @@
+---
+import '../styles/global.css';
+import { site } from '../data/site';
+import logo from '../assets/logo.webp';
+
+// Brand colors come from the data file (S3) and become CSS custom properties.
+const colorVars = Object.entries(site.colors)
+  .map(([name, value]) => `--${name}: ${value};`)
+  .join(' ');
+const canonical = new URL(import.meta.env.BASE_URL, Astro.site).href;
+---
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{site.meta.title}</title>
+  <meta name="description" content={site.meta.description} />
+  {!site.indexable && <meta name="robots" content="noindex, nofollow" />}
+  {site.indexable && <link rel="canonical" href={canonical} />}
+  <meta name="theme-color" content={site.colors.wine} />
+  <link rel="icon" type="image/webp" href={logo.src} />
+  <style is:inline set:html={`:root { ${colorVars} }`}></style>
+</head>
+<body>
+  <slot />
+</body>
+</html>

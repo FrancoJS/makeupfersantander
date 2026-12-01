@@ -1,0 +1,21 @@
+---
+/**
+ * Photo/video tile. Without `src` it renders the gradient placeholder from the
+ * approved design; with `src` it renders the real image behind the same chrome.
+ */
+import type { MediaItem } from '../data/site';
+import { mediaUrl } from '../lib/links';
+
+interface Props {
+  item: Pick<MediaItem, 'type' | 'alt' | 'label' | 'src'>;
+  /** Set false when a parent element already carries the accessible name. */
+  labelled?: boolean;
+  class?: string;
+}
+const { item, labelled = true, class: extra } = Astro.props;
+const cls = ['photo', item.type === 'video' && 'video', extra].filter(Boolean).join(' ');
+---
+<div class={cls} role={labelled ? 'img' : undefined} aria-label={labelled ? item.alt : undefined}>
+  {item.src && <img src={mediaUrl(item.src)} alt="" loading="lazy" decoding="async" />}
+  {item.label && <small>{item.label}</small>}
+</div>

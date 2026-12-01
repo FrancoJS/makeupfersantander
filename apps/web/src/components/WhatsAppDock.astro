@@ -1,0 +1,11 @@
+---
+import { site } from '../data/site';
+import { waLink } from '../lib/links';
+import WhatsAppIcon from './WhatsAppIcon.astro';
+---
+<div class="dock">
+  <a class="btn" href={waLink(site.bookingText)}>
+    <WhatsAppIcon />
+    Agendar por WhatsApp
+  </a>
+</div>

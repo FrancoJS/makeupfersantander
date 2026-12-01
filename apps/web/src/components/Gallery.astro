@@ -1,0 +1,51 @@
+---
+import { site, galleryTagLabels, type GalleryTag } from '../data/site';
+import Media from './Media.astro';
+
+const { gallery } = site;
+const tags = Object.keys(galleryTagLabels) as GalleryTag[];
+const countOf = (tag: GalleryTag | 'all') =>
+  gallery.totals?.[tag] ?? (tag === 'all' ? gallery.items.length : gallery.items.filter((i) => i.tag === tag).length);
+const filters = [
+  { f: 'all', label: 'Todos', count: countOf('all') },
+  ...tags.map((t) => ({ f: t, label: galleryTagLabels[t], count: countOf(t) })),
+];
+---
+<section id="trabajos">
+  <div class="wrap">
+    <div class="head-row">
+      <div><p class="eyebrow">{gallery.eyebrow}</p><h2>{gallery.title}</h2></div>
+      <div class="filters" role="group" aria-label="Filtrar trabajos por tipo">
+        {filters.map((x, i) => (
+          <button type="button" aria-pressed={String(i === 0)} data-f={x.f}>{x.label} <span class="count">({x.count})</span></button>
+        ))}
+      </div>
+    </div>
+    <ul class="grid" aria-live="polite">
+      {gallery.items.map((item) => (
+        <li class={item.tall ? 'tall' : undefined} data-t={item.tag}>
+          <a href="#" aria-label={`${item.media.type === 'video' ? 'Reproducir video' : 'Ampliar foto'}: ${item.media.alt}`}>
+            <Media item={{ ...item.media, label: item.media.label ?? galleryTagLabels[item.tag] }} labelled={false} />
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="gal-foot"><span>Mostrando {gallery.items.length} de {countOf('all')}</span><button type="button" class="btn btn-ghost">{gallery.moreLabel}</button></div>
+  </div>
+</section>
+
+<script>
+  // Filtros de galería
+  const fbtns = document.querySelectorAll<HTMLButtonElement>('.filters button');
+  const items = document.querySelectorAll<HTMLElement>('.grid li');
+  fbtns.forEach((b) =>
+    b.addEventListener('click', () => {
+      fbtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      items.forEach((i) => {
+        i.hidden = b.dataset.f !== 'all' && i.dataset.t !== b.dataset.f;
+      });
+    }),
+  );
+  // Lightbox/videos llegan con el contenido real; por ahora los enlaces no navegan.
+  document.querySelectorAll('.grid a').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+</script>

@@ -1,0 +1,80 @@
+---
+import { site } from '../data/site';
+import logo from '../assets/logo.webp';
+import Media from './Media.astro';
+
+const { hero } = site;
+const total = hero.slides.length;
+---
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">{hero.eyebrow}</p>
+      <h1>{hero.titleBefore}<em>{hero.titleEmphasis}</em></h1>
+      <p class="lead">{hero.lead}</p>
+      <div class="hero-actions">
+        <a class="btn" href="#disponibilidad">Ver días disponibles</a>
+        <a class="btn btn-ghost" href="#looks">Looks y precios</a>
+      </div>
+      <p class="hero-note">{hero.note}</p>
+    </div>
+    <div class="hero-art">
+      <div class="carousel" role="region" aria-roledescription="carrusel" aria-label="Trabajos destacados">
+        <ul class="slides">
+          {hero.slides.map((slide, i) => (
+            <li class={i === 0 ? 'on' : undefined} aria-roledescription="diapositiva" aria-label={`${i + 1} de ${total}`} aria-hidden={i === 0 ? undefined : 'true'}>
+              <Media item={{ type: 'photo', ...slide }} />
+            </li>
+          ))}
+        </ul>
+        <div class="car-ctrl">
+          <button type="button" class="prev" aria-label="Foto anterior">‹</button>
+          {hero.slides.map((_, i) => (
+            <button type="button" class="dot" aria-label={`Ver foto ${i + 1}`} aria-current={i === 0 ? 'true' : undefined}></button>
+          ))}
+          <button type="button" class="next" aria-label="Foto siguiente">›</button>
+          <button type="button" class="pause" aria-label="Pausar carrusel">❚❚</button>
+        </div>
+      </div>
+      <img src={logo.src} alt="" />
+    </div>
+  </div>
+</section>
+
+<script>
+  // Carrusel: avanza solo cada 5 s, se puede pausar; sin autoavance con movimiento reducido
+  const slides = [...document.querySelectorAll<HTMLElement>('.slides li')];
+  const dots = [...document.querySelectorAll<HTMLButtonElement>('.car-ctrl .dot')];
+  const pauseBtn = document.querySelector<HTMLButtonElement>('.car-ctrl .pause');
+  const prev = document.querySelector<HTMLButtonElement>('.car-ctrl .prev');
+  const next = document.querySelector<HTMLButtonElement>('.car-ctrl .next');
+  if (slides.length && pauseBtn && prev && next) {
+    let cur = 0;
+    let timer: ReturnType<typeof setInterval> | null = null;
+    const go = (i: number) => {
+      cur = (i + slides.length) % slides.length;
+      slides.forEach((s, k) => {
+        s.classList.toggle('on', k === cur);
+        s.setAttribute('aria-hidden', String(k !== cur));
+      });
+      dots.forEach((d, k) => (k === cur ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+    };
+    const play = () => {
+      timer = setInterval(() => go(cur + 1), 5000);
+      pauseBtn.textContent = '❚❚';
+      pauseBtn.setAttribute('aria-label', 'Pausar carrusel');
+    };
+    const stop = () => {
+      if (timer) clearInterval(timer);
+      timer = null;
+      pauseBtn.textContent = '▶';
+      pauseBtn.setAttribute('aria-label', 'Reproducir carrusel');
+    };
+    dots.forEach((d, k) => d.addEventListener('click', () => { stop(); go(k); }));
+    prev.addEventListener('click', () => { stop(); go(cur - 1); });
+    next.addEventListener('click', () => { stop(); go(cur + 1); });
+    pauseBtn.addEventListener('click', () => (timer ? stop() : play()));
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) stop();
+    else play();
+  }
+</script>

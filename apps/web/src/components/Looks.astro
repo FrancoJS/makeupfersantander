@@ -1,0 +1,33 @@
+---
+import { site } from '../data/site';
+import { waLink } from '../lib/links';
+import Media from './Media.astro';
+
+const { services } = site;
+---
+<section id="looks" class="looks">
+  <div class="wrap">
+    <div class="head-row">
+      <div><p class="eyebrow">{services.eyebrow}</p><h2>{services.title}</h2></div>
+      <p>{services.intro}</p>
+    </div>
+
+    {services.items.map((s) => (
+      <article class="look">
+        <div class="strip">
+          {s.media.map((m) => <Media item={m} />)}
+        </div>
+        <div>
+          <h3>{s.name}</h3>
+          <p>{s.description}</p>
+          <ul class="facts">
+            <li><span>{s.priceIsFrom ? 'Desde' : 'Precio'}</span><b>{s.price}</b></li>
+            <li><span>Duración</span><b>{s.duration}{s.durationNote && <Fragment>{' '}<small>{s.durationNote}</small></Fragment>}</b></li>
+          </ul>
+          <a class="btn btn-outline" href={waLink(s.whatsappText)}>{s.ctaLabel}</a>
+          {s.extra && <Fragment>{' '}<a class="more" href={waLink(s.extra.whatsappText)}>{s.extra.label}</a></Fragment>}
+        </div>
+      </article>
+    ))}
+  </div>
+</section>

@@ -1,0 +1,16 @@
+{
+  "name": "makeupfersantander",
+  "private": true,
+  "description": "Fer Santander · Makeup & Hair — website monorepo",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@makeupfersantander/web",
+    "build": "npm run build --workspace=@makeupfersantander/web",
+    "preview": "npm run preview --workspace=@makeupfersantander/web"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  }
+}

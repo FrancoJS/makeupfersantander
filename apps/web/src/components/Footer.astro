@@ -1,0 +1,33 @@
+---
+import { site } from '../data/site';
+import { waLink, instagramUrl, tiktokUrl } from '../lib/links';
+
+const { footer, artist } = site;
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h2>{footer.title}</h2>
+        <p>{footer.text}</p>
+        <a class="btn" href={waLink(footer.whatsappText)}>{footer.ctaLabel}</a>
+      </div>
+      <div>
+        <h3>Redes</h3>
+        <ul>
+          <li><a href={instagramUrl()}>Instagram · @{artist.instagram}</a></li>
+          <li><a href={tiktokUrl()}>TikTok · @{artist.tiktok}</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Explorar</h3>
+        <ul>
+          <li><a href="#looks">Looks y precios</a></li>
+          <li><a href="#disponibilidad">Disponibilidad</a></li>
+          <li><a href="#trabajos">Trabajos</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="copy">{footer.copyright}</p>
+  </div>
+</footer>

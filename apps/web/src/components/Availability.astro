@@ -1,0 +1,128 @@
+---
+/**
+ * Monthly availability (S4): a day is either Libre, Ocupado (any booking makes
+ * the whole day busy) or No atiende (weekly day off). The calendar is built
+ * client-side from the data passed as JSON.
+ */
+import { site } from '../data/site';
+
+const { availability: a } = site;
+const config = {
+  weekdaysOff: a.weekdaysOff,
+  initial: a.initial,
+  months: a.months,
+  whatsapp: site.artist.whatsapp.replace(/\D/g, ''),
+  whatsappText: a.whatsappText,
+};
+const monthNames = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const first = a.months.find((m) => m.year === a.initial.year && m.month === a.initial.month) ?? a.months[0];
+const firstTitle = first ? `${monthNames[first.month - 1][0].toUpperCase()}${monthNames[first.month - 1].slice(1)} ${first.year}` : '';
+---
+<section id="disponibilidad" class="avail">
+  <div class="wrap avail-grid">
+    <div>
+      <p class="eyebrow">{a.eyebrow}</p>
+      <h2>{a.title}</h2>
+      <p class="sub">{a.intro}</p>
+      <div class="cal" data-availability={JSON.stringify(config)}>
+        <div class="cal-head">
+          <button type="button" class="cal-prev" aria-label="Mes anterior" disabled>‹</button>
+          <strong id="cal-title" aria-live="polite">{firstTitle}</strong>
+          <button type="button" class="cal-next" aria-label="Mes siguiente" disabled>›</button>
+        </div>
+        <div class="dow" aria-hidden="true"><span>LUN</span><span>MAR</span><span>MIÉ</span><span>JUE</span><span>VIE</span><span>SÁB</span><span>DOM</span></div>
+        <div class="days" id="days"></div>
+        <div class="legend"><span class="lg-free">Libre</span><span class="lg-full">Ocupado</span><span class="lg-off">{a.weekdaysOffLabel}</span></div>
+      </div>
+    </div>
+    <aside class="detail" aria-live="polite">
+      <h3 id="dt"></h3>
+      <p class="state" id="ds"></p>
+      <a class="btn" id="dw" href="#">Pedir este día por WhatsApp</a>
+      <p class="fine">{a.fine}</p>
+    </aside>
+  </div>
+</section>
+
+<script>
+  interface Month { year: number; month: number; busy: number[] }
+  interface Config {
+    weekdaysOff: number[];
+    initial: { year: number; month: number; day: number };
+    months: Month[];
+    whatsapp: string;
+    whatsappText: string;
+  }
+
+  const cal = document.querySelector<HTMLElement>('.cal[data-availability]');
+  const daysEl = document.getElementById('days');
+  const titleEl = document.getElementById('cal-title');
+  const dt = document.getElementById('dt');
+  const ds = document.getElementById('ds');
+  const dw = document.getElementById('dw') as HTMLAnchorElement | null;
+  const prevBtn = document.querySelector<HTMLButtonElement>('.cal-prev');
+  const nextBtn = document.querySelector<HTMLButtonElement>('.cal-next');
+
+  if (cal && daysEl && titleEl && dt && ds && dw && prevBtn && nextBtn) {
+    const cfg: Config = JSON.parse(cal.dataset.availability ?? '{}');
+    const names = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+    const months = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+    const waHref = (text: string) => `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(text)}`;
+
+    let idx = Math.max(0, cfg.months.findIndex((m) => m.year === cfg.initial.year && m.month === cfg.initial.month));
+
+    // Se atiende por día: un día con citas aparece ocupado completo
+    const stateOf = (m: Month, d: number, wd: number) =>
+      cfg.weekdaysOff.includes(wd) ? 'off' : m.busy.includes(d) ? 'full' : 'free';
+
+    const show = (m: Month, d: number, wd: number, cls: string, b: HTMLButtonElement | null, scroll = true) => {
+      daysEl.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const month = months[m.month - 1];
+      dt.textContent = `${cap(names[wd])} ${d} de ${month}`;
+      ds.textContent = cls === 'free' ? 'Día libre: puedes pedirlo por WhatsApp.' : 'Día ocupado. Elige otro día libre del calendario.';
+      dw.hidden = cls !== 'free';
+      dw.href = waHref(cfg.whatsappText.replace('{fecha}', `${names[wd]} ${d} de ${month}`));
+      if (scroll && matchMedia('(max-width: 1024px)').matches) {
+        document.querySelector('.detail')?.scrollIntoView({ block: 'nearest' });
+      }
+    };
+
+    const render = (selectDay?: number) => {
+      const m = cfg.months[idx];
+      if (!m) return;
+      const month = months[m.month - 1];
+      titleEl.textContent = `${cap(month)} ${m.year}`;
+      prevBtn.disabled = idx <= 0;
+      nextBtn.disabled = idx >= cfg.months.length - 1;
+      daysEl.replaceChildren();
+      const lead = (new Date(m.year, m.month - 1, 1).getDay() + 6) % 7; // lunes primero
+      for (let i = 0; i < lead; i++) daysEl.appendChild(document.createElement('span'));
+      const count = new Date(m.year, m.month, 0).getDate();
+      let selected: { d: number; wd: number; cls: string; b: HTMLButtonElement } | null = null;
+      let firstFree: typeof selected = null;
+      for (let d = 1; d <= count; d++) {
+        const wd = new Date(m.year, m.month - 1, d).getDay();
+        const cls = stateOf(m, d, wd);
+        const label = cls === 'off' ? 'No atiende' : cls === 'full' ? 'Ocupado' : 'Libre';
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = cls;
+        b.setAttribute('aria-label', `${names[wd]} ${d} de ${month}: ${label.toLowerCase()}`);
+        b.setAttribute('aria-pressed', 'false');
+        if (cls === 'off') b.disabled = true;
+        b.innerHTML = `<span class="n">${d}</span><i aria-hidden="true">${cls === 'free' ? '' : label}</i>`;
+        b.addEventListener('click', () => show(m, d, wd, cls, b));
+        daysEl.appendChild(b);
+        if (d === selectDay && cls !== 'off') selected = { d, wd, cls, b };
+        if (!firstFree && cls === 'free') firstFree = { d, wd, cls, b };
+      }
+      const pick = selected ?? firstFree;
+      if (pick) show(m, pick.d, pick.wd, pick.cls, pick.b, false);
+    };
+
+    prevBtn.addEventListener('click', () => { idx--; render(); });
+    nextBtn.addEventListener('click', () => { idx++; render(); });
+    render(cfg.initial.day);
+  }
+</script>
