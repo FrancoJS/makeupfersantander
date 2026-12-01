@@ -217,8 +217,12 @@ blockquote footer strong { color: var(--wine); display: block; font-size: 15px; 
 .copy { margin-top: 48px; padding-top: 24px; border-top: 1px solid rgba(254,241,248,.2); font-size: 13px; color: var(--mauve); }
 
 /* Botón de menú y WhatsApp fijo (solo en pantallas chicas) */
-.menu-btn { display: none; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--wine); background: none; color: var(--wine); font: 600 15px var(--sans); cursor: pointer; }
-.menu-btn svg { width: 20px; height: 20px; }
+.menu-btn { display: none; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px 0 15px; border-radius: 999px; border: 1px solid var(--champagne); background: var(--white); color: var(--wine);
+  font: 600 14px/1 var(--serif); text-transform: uppercase; letter-spacing: .2em; box-shadow: 0 4px 12px rgba(114,30,60,.08); cursor: pointer; transition: background-color .2s ease, border-color .2s ease; }
+.menu-btn:hover { background: var(--blush); }
+.menu-btn[aria-expanded="true"] { background: var(--blush); border-color: var(--wine); }
+.menu-btn svg { width: 18px; height: 18px; }
+.menu-btn svg path { stroke-width: 1.5; }
 .bar-actions { display: flex; align-items: center; gap: 10px; }
 .dock { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 10px 20px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(254,241,248,0), var(--blush) 35%); }
 .dock .btn { width: 100%; justify-content: center; min-height: 54px; }
@@ -276,7 +280,9 @@ html.lb-open { overflow: hidden; }
   nav ul { display: none; position: absolute; left: 0; right: 0; top: 100%; flex-direction: column; gap: 0; padding: 4px 28px 20px;
            background: var(--white); border-bottom: 1px solid var(--petal); box-shadow: 0 16px 24px rgba(114,30,60,.08); }
   nav ul.open { display: flex; }
-  nav a { display: block; padding: 14px 0; font-size: 17px; border-bottom: 1px solid var(--petal); }
+  nav a { display: block; padding: 15px 0; font: 500 22px/1.2 var(--serif); color: var(--wine); border-bottom: 1px solid rgba(184,145,106,.35); }
+  nav li:last-child a { border-bottom: 0; }
+  nav a:hover { text-decoration: none; color: var(--rose); }
   section { padding: 72px 0; }
   .hero { padding: 48px 0 72px; }
   .hero-grid { grid-template-columns: 1fr; gap: 48px; }
@@ -308,7 +314,8 @@ html.lb-open { overflow: hidden; }
   .bar { height: 64px; }
   nav ul { padding: 4px 20px 16px; }
   .brand img { width: 44px; height: 44px; }
-  .brand span { font-size: 13px; letter-spacing: .2em; }
+  .brand span { font-size: 12px; letter-spacing: .16em; white-space: nowrap; }
+  .menu-btn { padding: 0 14px 0 12px; gap: 8px; letter-spacing: .16em; font-size: 13px; }
   .head-cta { display: none; }
   .dock { display: block; }
   section { padding: 56px 0; scroll-margin-top: 64px; }
