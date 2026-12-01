@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Generate the fixed-width tablet and mobile artboards from 07-paleta-ajustada.html.
+"""Generate the fixed-width tablet and mobile artboards from 08-tipografia.html.
 
-07-paleta-ajustada.html is the single source. The generated files force the tablet or
+08-tipografia.html is the single source. The generated files force the tablet or
 mobile layout regardless of the window width, so they look right both in the
 design canvas and when opened full screen. Run after every change to 04:
 
@@ -10,7 +10,7 @@ design canvas and when opened full screen. Run after every change to 04:
 from pathlib import Path
 
 HERE = Path(__file__).parent
-SRC = (HERE / "07-paleta-ajustada.html").read_text(encoding="utf-8")
+SRC = (HERE / "08-tipografia.html").read_text(encoding="utf-8")
 
 TABLET_MQ = "@media (max-width: 1024px) {"
 MOBILE_MQ = "@media (max-width: 640px) {"
@@ -32,7 +32,7 @@ def frame_css(width: int, h1: int, h2: int) -> str:
 def build(name: str, width: int, mobile: bool, h1: int, h2: int) -> None:
     out = SRC
     for needle in (TABLET_MQ, MOBILE_MQ, JS_MQ):
-        assert out.count(needle) == 1, f"expected exactly one {needle!r} in 07-paleta-ajustada.html"
+        assert out.count(needle) == 1, f"expected exactly one {needle!r} in 08-tipografia.html"
     out = out.replace(TABLET_MQ, "@media all {")
     out = out.replace(MOBILE_MQ, "@media all {" if mobile else "@media not all {")
     out = out.replace(JS_MQ, "true")
@@ -41,5 +41,5 @@ def build(name: str, width: int, mobile: bool, h1: int, h2: int) -> None:
     print(f"wrote {name} ({width}px)")
 
 
-build("05-mezcla-tablet.html", 834, mobile=False, h1=46, h2=38)
-build("06-mezcla-movil.html", 390, mobile=True, h1=38, h2=30)
+build("05-mezcla-tablet.html", 834, mobile=False, h1=50, h2=40)
+build("06-mezcla-movil.html", 390, mobile=True, h1=42, h2=32)

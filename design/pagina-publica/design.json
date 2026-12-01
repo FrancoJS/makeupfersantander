@@ -33,14 +33,14 @@
     {
       "file": "05-mezcla-tablet.html",
       "title": "Paleta ajustada · tablet",
-      "tradeoff": "Generada desde 07 (vista fija 834 px): menú desplegable, inicio en una columna, reseñas en 2 columnas, calendario con el detalle debajo",
+      "tradeoff": "Generada desde 08 (vista fija 834 px): menú desplegable, inicio en una columna, reseñas en 2 columnas, calendario con el detalle debajo",
       "width": 834,
       "height": 1112
     },
     {
       "file": "06-mezcla-movil.html",
       "title": "Paleta ajustada · móvil",
-      "tradeoff": "Generada desde 07 (vista fija 390 px): botón de WhatsApp fijo abajo, reseñas deslizables, filtros deslizables, calendario compacto",
+      "tradeoff": "Generada desde 08 (vista fija 390 px): botón de WhatsApp fijo abajo, reseñas deslizables, filtros deslizables, calendario compacto",
       "width": 390,
       "height": 844
     },
@@ -48,6 +48,13 @@
       "file": "07-paleta-ajustada.html",
       "title": "Mezcla · paleta ajustada",
       "tradeoff": "Menos vino macizo: un solo botón relleno por pantalla, panel del calendario claro, secciones alternadas rosa/marfil y acento champán en adornos; se ve más liviana pero pierde algo de contraste dramático",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "08-tipografia.html",
+      "title": "Tipografía elegante",
+      "tradeoff": "Títulos en Cormorant Garamond y acentos en letra caligráfica como el logo, solo en titulares; más elegante, pero la caligráfica pierde legibilidad si se usa en exceso o en tamaños chicos",
       "width": 1440,
       "height": 900
     }
