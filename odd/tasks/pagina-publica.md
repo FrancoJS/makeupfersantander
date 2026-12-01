@@ -23,7 +23,7 @@ con el contenido separado en datos, y desplegarla en GitHub Pages desde `FrancoJ
 - [x] T3 — S6, S7 — inline — crear repo remoto, push, habilitar Pages, verificar URL — https://francojs.github.io/makeupfersantander/ responde 200, assets 200, noindex presente
 
 - [x] T4 — S8-S10, S2-S5, S7 — worker — llevar el diseño 08 al sitio Astro, build verde — commit: see T5
-- [ ] T5 — S6, S8 — inline — commit, push y verificar despliegue — commit: pending
+- [x] T5 — S6, S8 — inline — commit, push y verificar despliegue — 8d97bb1, run 46743819069 verde
 
 ## Log
 
@@ -35,3 +35,4 @@ con el contenido separado en datos, y desplegarla en GitHub Pages desde `FrancoJ
 - L6 — Desplegado: https://francojs.github.io/makeupfersantander/ (HTTP 200, CSS y logo 200, robots noindex, captura 1440 coincide con 07).
 - L7 — Usuario: "Genial, todo esto anotalo como referencia para despues y me gusto ahora el fondo llevemos todo al diseno final y pushea al repo". Notas en docs/notas-negocio.md.
 - L8 — T4 entregado: diffs de píxeles contra 08 en 1440 y 390 sin diferencias salvo las intencionales (control de diseño no portado, carrusel, calendario de 3 meses); chequeos en navegador de visor, galería, carrusel y meses. OFL.txt con los copyright upstream.
+- L9 — Desplegado 8d97bb1: título nuevo y "Un look que se siente" en la página publicada; fuentes, CSS y logo responden 200.
