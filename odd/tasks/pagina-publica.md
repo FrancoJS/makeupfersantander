@@ -15,12 +15,15 @@ con el contenido separado en datos, y desplegarla en GitHub Pages desde `FrancoJ
 
 ## Tasks
 
-- T1 — S1-S5, S7 — worker — monorepo + Astro app con datos separados, build verde — commit: pending
-- T2 — S6 — inline — workflow de GitHub Actions para Pages — commit: pending
-- T3 — S6, S7 — inline — crear repo remoto, push, habilitar Pages, verificar URL — commit: pending
+- [x] T1 — S1-S5, S7 — worker — monorepo + Astro app con datos separados, build verde — commit: 5ca0841
+- [x] T2 — S6 — inline — workflow de GitHub Actions para Pages — commits: 5f37f26, e83753f (run 46726475233 verde)
+- [x] T3 — S6, S7 — inline — crear repo remoto, push, habilitar Pages, verificar URL — https://francojs.github.io/makeupfersantander/ responde 200, assets 200, noindex presente
 
 ## Log
 
 - L1 — Usuario: "ya ahi me gusto mucho, armar el repo ahora para desplegarla en github pages"
 - L2 — Decisiones: repo "FrancoJS/makeupfersantander, público"; contenido: "Quiero que este disponible para que mi pareja la vea desde su casa, ella me mandara los recursos y ahi los agregamos"; dominio: "Por ahora no".
+- L4 — Verificación independiente (gentle-ai-verify): S1-S5, S7 pass; S6 pendiente de despliegue. Defectos corregidos en e83753f: actions a majors actuales (checkout v7, setup-node v7, upload-pages-artifact v5, deploy-pages v5), Node 24 en CI (Astro 7 exige >=22.23.4), carpeta apps/web/public/media. Pendientes bajos: colores derivados y textos de UI aún fijos en CSS/componentes.
+- L5 — Review nativa: el candidato completo excedió el presupuesto de contexto (lockfile); la del commit de CI fue declinada por el usuario en el consentimiento.
 - L3 — Diseño elegido: `design/pagina-publica/07-paleta-ajustada.html` (vistas generadas 05/06 vía `_build-views.py`). 01-04 son alternativas.
+- L6 — Desplegado: https://francojs.github.io/makeupfersantander/ (HTTP 200, CSS y logo 200, robots noindex, captura 1440 coincide con 07).
